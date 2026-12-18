@@ -24,6 +24,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate, TransmitterDelegate, Tran
             if let id = transmitterID {
                 transmitter = Transmitter(
                     id: id,
+                    activationDate: nil,
                     passiveModeEnabled: UserDefaults.standard.passiveModeEnabled
                 )
                 transmitter?.stayConnected = UserDefaults.standard.stayConnected

@@ -25,7 +25,8 @@ public struct TransmitterManagerState: RawRepresentable, Equatable {
 
     public var transmitterID: String
 
-    public var passiveModeEnabled: Bool = true
+    /// Listen only, beside the Dexcom app on the phone; a watch's copy logs in itself.
+    public var passiveModeEnabled: Bool { !readsAsReceiver }
 
     public var transmitterStartDate: Date?
 
@@ -42,6 +43,13 @@ public struct TransmitterManagerState: RawRepresentable, Equatable {
 
     /// The state last recorded as a `sensorIssue` this session; nil once glucose is reliable.
     public var reportedSensorIssue: String?
+
+    /// Read on Apple Watch: the phone passes this transmitter to its watch, which reads it itself.
+    public var readOnAppleWatch: Bool = false
+
+    /// A copy built from another controller's export (a watch's): it logs in on the receiver's slot
+    /// and reads the transmitter itself, while the phone listens on the phone app's slot.
+    public var readsAsReceiver: Bool = false
 
     public init(
         transmitterID: String,
@@ -85,6 +93,8 @@ public struct TransmitterManagerState: RawRepresentable, Equatable {
             sensorLifeDays: sensorLifeDays
         )
         self.reportedSensorIssue = rawValue["reportedSensorIssue"] as? String
+        self.readOnAppleWatch = rawValue["readOnAppleWatch"] as? Bool ?? false
+        self.readsAsReceiver = rawValue["readsAsReceiver"] as? Bool ?? false
     }
 
     public var rawValue: RawValue {
@@ -98,6 +108,8 @@ public struct TransmitterManagerState: RawRepresentable, Equatable {
         rval["transmitterExpiryInDays"] = transmitterExpiryInDays.map { Int($0) }
         rval["sensorLifeDays"] = sensorLifeDays
         rval["reportedSensorIssue"] = reportedSensorIssue
+        if readOnAppleWatch { rval["readOnAppleWatch"] = true }
+        if readsAsReceiver { rval["readsAsReceiver"] = true }
 
         return rval
     }
@@ -112,6 +124,27 @@ public struct TransmitterManagerState: RawRepresentable, Equatable {
         }
         reportedSensorIssue = issue
         return issue
+    }
+
+    /// What the phone passes to its watch: the transmitter and its session, without the phone's own
+    /// settings.
+    public var exported: TransmitterManagerState {
+        var shared = self
+        shared.readOnAppleWatch = false
+        shared.reportedSensorIssue = nil
+        return shared
+    }
+
+    /// The watch's copy of another controller's export: it logs in on the receiver's slot and reads the
+    /// transmitter itself. The phone uploads its readings, so the copy does not.
+    public static func adopted(from rawValue: RawValue) -> TransmitterManagerState? {
+        guard var state = TransmitterManagerState(rawValue: rawValue) else {
+            return nil
+        }
+        state.readsAsReceiver = true
+        state.readOnAppleWatch = false
+        state.shouldSyncToRemoteService = false
+        return state
     }
 
     /// `true` once the transmitter has reported the Anubis 180-day lifetime.

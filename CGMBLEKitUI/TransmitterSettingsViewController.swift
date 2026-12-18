@@ -85,6 +85,7 @@ class TransmitterSettingsViewController: UITableViewController {
     private enum Section: Int, CaseIterable {
         case transmitterID
         case remoteDataSync
+        case appleWatch
         case sensorLife
         case latestReading
         case latestCalibration
@@ -98,7 +99,9 @@ class TransmitterSettingsViewController: UITableViewController {
     private var sections: [Section] = []
 
     private func updateSections() {
-        sections = Section.allCases.filter { $0 != .sensorLife || cgmManager.isAnubis }
+        sections = Section.allCases.filter {
+            ($0 != .sensorLife || cgmManager.isAnubis) && ($0 != .appleWatch || cgmManager is ShareableDeviceControl)
+        }
     }
 
     override func numberOfSections(in tableView: UITableView) -> Int {
@@ -138,6 +141,8 @@ class TransmitterSettingsViewController: UITableViewController {
         case .transmitterID:
             return 1
         case .remoteDataSync:
+            return 1
+        case .appleWatch:
             return 1
         case .sensorLife:
             return 1
@@ -228,6 +233,16 @@ class TransmitterSettingsViewController: UITableViewController {
             switchCell.textLabel?.text = LocalizedString("Upload Readings", comment: "The title text for the upload glucose switch cell")
 
             switchCell.switch?.addTarget(self, action: #selector(uploadEnabledChanged(_:)), for: .valueChanged)
+
+            return switchCell
+        case .appleWatch:
+            let switchCell = tableView.dequeueReusableCell(withIdentifier: SwitchTableViewCell.className, for: indexPath) as! SwitchTableViewCell
+
+            switchCell.selectionStyle = .none
+            switchCell.switch?.isOn = cgmManager.readOnAppleWatch
+            switchCell.textLabel?.text = LocalizedString("Read on Apple Watch", comment: "The title text for the switch that lets the watch read the transmitter itself")
+
+            switchCell.switch?.addTarget(self, action: #selector(readOnAppleWatchChanged(_:)), for: .valueChanged)
 
             return switchCell
         case .sensorLife:
@@ -388,6 +403,8 @@ class TransmitterSettingsViewController: UITableViewController {
             return nil
         case .remoteDataSync:
             return LocalizedString("Remote Data Synchronization", comment: "Section title for remote data synchronization")
+        case .appleWatch:
+            return LocalizedString("Apple Watch", comment: "Section title for the watch reading the transmitter")
         case .sensorLife:
             return nil
         case .latestReading:
@@ -409,7 +426,7 @@ class TransmitterSettingsViewController: UITableViewController {
         switch sections[indexPath.section] {
         case .transmitterID:
             return false
-        case .remoteDataSync:
+        case .remoteDataSync, .appleWatch:
             return false
         case .sensorLife:
             return true
@@ -440,7 +457,7 @@ class TransmitterSettingsViewController: UITableViewController {
         switch sections[indexPath.section] {
         case .transmitterID:
             break
-        case .remoteDataSync:
+        case .remoteDataSync, .appleWatch:
             break
         case .sensorLife:
             let picker = SensorLifeSettingsView(sensorLifeDays: cgmManager.sensorLifeDays) { [weak self] days in
@@ -493,7 +510,7 @@ class TransmitterSettingsViewController: UITableViewController {
         switch sections[indexPath.section] {
         case .transmitterID:
             break
-        case .remoteDataSync:
+        case .remoteDataSync, .appleWatch:
             break
         case .sensorLife:
             tableView.reloadRows(at: [indexPath], with: .fade)
@@ -521,6 +538,10 @@ class TransmitterSettingsViewController: UITableViewController {
     
     @objc private func uploadEnabledChanged(_ sender: UISwitch) {
         cgmManager.shouldSyncToRemoteService = sender.isOn
+    }
+
+    @objc private func readOnAppleWatchChanged(_ sender: UISwitch) {
+        cgmManager.readOnAppleWatch = sender.isOn
     }
 }
 

@@ -9,11 +9,20 @@
 import Foundation
 
 
+/// Which of the transmitter's display slots a login takes: the phone app's (where Loop on the phone
+/// listens beside the Dexcom app), or the receiver's (a Dexcom receiver, a pump, or a watch reading
+/// the transmitter itself).
+public enum TransmitterSlot: UInt8 {
+    case receiver = 0x01
+    case phoneApp = 0x02
+}
+
 struct AuthRequestTxMessage: TransmitterTxMessage {
     let singleUseToken: Data
-    let endByte: UInt8 = 0x2
+    let endByte: UInt8
 
-    init() {
+    init(slot: TransmitterSlot = .phoneApp) {
+        endByte = slot.rawValue
         let uuid = UUID().uuid
 
         singleUseToken = Data([uuid.0, uuid.1, uuid.2, uuid.3,

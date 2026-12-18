@@ -77,19 +77,24 @@ public class TransmitterManager: TransmitterDelegate {
     public required init(state: TransmitterManagerState) {
         self.lockedState = Locked(state)
         self.transmitter = Transmitter(id: state.transmitterID, activationDate: state.transmitterStartDate, passiveModeEnabled: state.passiveModeEnabled)
+        if state.readsAsReceiver {
+            transmitter.slot = .receiver
+        }
         self.shareManager = ShareClientManager()
 
         self.transmitter.delegate = self
         
         self.transmitter.needsExpiryRead = state.transmitterExpiryInDays == nil
 
-        #if targetEnvironment(simulator)
+        // Made-up readings in the Simulator, off in the Simulator rig, where a simulated transmitter
+        // answers over Bluetooth.
+        #if CGMBLEKIT_SIMULATED_SAMPLES
         setupSimulatedSampleGenerator()
         #endif
 
     }
     
-    #if targetEnvironment(simulator)
+    #if CGMBLEKIT_SIMULATED_SAMPLES
     var simulatedSampleGeneratorTimer: DispatchSourceTimer?
 
     private func setupSimulatedSampleGenerator() {
@@ -164,6 +169,36 @@ public class TransmitterManager: TransmitterDelegate {
             self.mutateState { state in
                 state.shouldSyncToRemoteService = newValue
             }
+        }
+    }
+
+    /// Read on Apple Watch: the phone passes this transmitter to its watch, which reads it itself on
+    /// the receiver's slot.
+    public var readOnAppleWatch: Bool {
+        get {
+            return state.readOnAppleWatch
+        }
+        set {
+            self.mutateState { state in
+                state.readOnAppleWatch = newValue
+            }
+        }
+    }
+
+    /// Whether this is a copy built from another controller's export, reading on the receiver's slot.
+    public var readsAsReceiver: Bool {
+        return state.readsAsReceiver
+    }
+
+    /// Takes another controller's newer export of the same transmitter. A different transmitter id is
+    /// saved for the next launch: the live connection keeps the transmitter it was built with.
+    func adoptSharedState(_ shared: TransmitterManagerState) {
+        mutateState { state in
+            state.transmitterID = shared.transmitterID
+            state.transmitterStartDate = shared.transmitterStartDate
+            state.sensorStartOffset = shared.sensorStartOffset
+            state.transmitterExpiryInDays = shared.transmitterExpiryInDays
+            state.sensorLifeDays = shared.sensorLifeDays
         }
     }
 
@@ -553,6 +588,15 @@ public class G5CGMManager: TransmitterManager, CGMManager {
 
 public class G6CGMManager: TransmitterManager, CGMManager {
     public var inSignalLoss: Bool = false
+
+    /// A copy of another controller's transmitter (the phone's, on its watch); see
+    /// `TransmitterManagerState.adopted(from:)`.
+    public required convenience init?(adopting configuration: SharedPluginConfiguration, localState: [String: Any]?) {
+        guard let state = TransmitterManagerState.adopted(from: configuration.state) else {
+            return nil
+        }
+        self.init(state: state)
+    }
     
     public var isInoperable: Bool {
         cgmManagerStatus.isInoperable
@@ -593,6 +637,29 @@ public class G6CGMManager: TransmitterManager, CGMManager {
     }
 }
 
+
+// MARK: - Read on Apple Watch
+
+extension G6CGMManager: ShareableDeviceControl {
+    public func exportConfiguration() -> SharedPluginConfiguration {
+        return SharedPluginConfiguration(managerIdentifier: pluginIdentifier, asOf: Date(), state: state.exported.rawValue)
+    }
+
+    /// The phone's setting; never on a copy.
+    public var isConfigurationSharingEnabled: Bool {
+        return state.readOnAppleWatch && !state.readsAsReceiver
+    }
+
+    public func adoptConfiguration(_ configuration: SharedPluginConfiguration) {
+        guard readsAsReceiver, let shared = TransmitterManagerState(rawValue: configuration.state) else {
+            return
+        }
+        if shared.transmitterID != transmitter.ID {
+            logDeviceCommunication("The phone moved to transmitter \(shared.transmitterID); read from the next launch", type: .connection)
+        }
+        adoptSharedState(shared)
+    }
+}
 
 enum CalibrationError: Error {
     case unreliableState(CalibrationState)
@@ -666,3 +733,12 @@ extension G6CGMManager {
     public func getSoundBaseURL() -> URL? { return nil }
     public func getSounds() -> [Alert.Sound] { return [] }
 }
+
+#if os(watchOS)
+/// The watch loads this kit at run time, as the phone loads its plugins: this is the bundle's principal
+/// class (Info-watchOS.plist).
+@objc(G6TransmitterWatchPlugin)
+final class G6TransmitterWatchPlugin: NSObject, CGMManagerPlugin {
+    var cgmManagerType: CGMManager.Type? { G6CGMManager.self }
+}
+#endif

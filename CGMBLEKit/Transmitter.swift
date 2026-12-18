@@ -70,6 +70,9 @@ public final class Transmitter: BluetoothManagerDelegate {
 
     public var passiveModeEnabled: Bool
 
+    /// The display slot an active login takes.
+    public var slot: TransmitterSlot = .phoneApp
+
     public var needsExpiryRead: Bool = false
 
     public weak var delegate: TransmitterDelegate?
@@ -178,7 +181,7 @@ public final class Transmitter: BluetoothManagerDelegate {
             } else {
                 do {
                     self.log.debug("Authenticating with transmitter")
-                    let status = try peripheral.authenticate(id: self.id)
+                    let status = try peripheral.authenticate(id: self.id, slot: self.slot)
 
                     if !status.isBonded {
                         self.log.debug("Requesting bond")
@@ -467,8 +470,8 @@ struct TransmitterID {
 
 // MARK: - Helpers
 fileprivate extension PeripheralManager {
-    func authenticate(id: TransmitterID) throws -> AuthChallengeRxMessage {
-        let authMessage = AuthRequestTxMessage()
+    func authenticate(id: TransmitterID, slot: TransmitterSlot) throws -> AuthChallengeRxMessage {
+        let authMessage = AuthRequestTxMessage(slot: slot)
 
         do {
             try writeMessage(authMessage, for: .authentication)

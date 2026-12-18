@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		C0DE6000000000000000A001 /* TransmitterManagerState.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1614F072AAFD07700F636E5 /* TransmitterManagerState.swift */; };
 		43026D3F2131C5C600A332E2 /* LocalizedString.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43026D3E2131C5C600A332E2 /* LocalizedString.swift */; };
 		43026D402131C5C600A332E2 /* LocalizedString.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43026D3E2131C5C600A332E2 /* LocalizedString.swift */; };
 		4308103620785FEA00B66384 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4308103520785FEA00B66384 /* AppDelegate.swift */; };
@@ -61,6 +62,7 @@
 		43880F9A1D9E1BD7009061A8 /* TransmitterVersionRxMessageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43880F991D9E1BD7009061A8 /* TransmitterVersionRxMessageTests.swift */; };
 		CA05000000000000000010C2 /* SensorIssueTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA05000000000000000010C1 /* SensorIssueTests.swift */; };
 		CA04000000000000000010C2 /* AnubisDetectionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA04000000000000000010C1 /* AnubisDetectionTests.swift */; };
+		C0DE6000000000000000A003 /* WatchSharingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE6000000000000000A002 /* WatchSharingTests.swift */; };
 		43A8EC4A210D09BE00A81379 /* LoopKitUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 43A8EC49210D09BE00A81379 /* LoopKitUI.framework */; };
 		43A8EC4C210D09DA00A81379 /* LoopKitUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 43A8EC49210D09BE00A81379 /* LoopKitUI.framework */; };
 		43A8EC56210D0A7400A81379 /* CGMBLEKitUI.h in Headers */ = {isa = PBXBuildFile; fileRef = 43A8EC54210D0A7400A81379 /* CGMBLEKitUI.h */; settings = {ATTRIBUTES = (Public, ); }; };
@@ -390,6 +392,7 @@
 		43880F991D9E1BD7009061A8 /* TransmitterVersionRxMessageTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TransmitterVersionRxMessageTests.swift; sourceTree = "<group>"; };
 		CA05000000000000000010C1 /* SensorIssueTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensorIssueTests.swift; sourceTree = "<group>"; };
 		CA04000000000000000010C1 /* AnubisDetectionTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AnubisDetectionTests.swift; sourceTree = "<group>"; };
+		C0DE6000000000000000A002 /* WatchSharingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchSharingTests.swift; sourceTree = "<group>"; };
 		43A8EC49210D09BE00A81379 /* LoopKitUI.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = LoopKitUI.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		43A8EC52210D0A7400A81379 /* CGMBLEKitUI.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = CGMBLEKitUI.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		43A8EC54210D0A7400A81379 /* CGMBLEKitUI.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CGMBLEKitUI.h; sourceTree = "<group>"; };
@@ -729,6 +732,7 @@
 				43F82BCB1D035AA4006F5DD7 /* TransmitterTimeRxMessageTests.swift */,
 				43880F991D9E1BD7009061A8 /* TransmitterVersionRxMessageTests.swift */,
 				CA04000000000000000010C1 /* AnubisDetectionTests.swift */,
+				C0DE6000000000000000A002 /* WatchSharingTests.swift */,
 				CA05000000000000000010C1 /* SensorIssueTests.swift */,
 			);
 			path = CGMBLEKitTests;
@@ -1278,6 +1282,7 @@
 				43E397911D5692080028E321 /* GlucoseTests.swift in Sources */,
 				43880F9A1D9E1BD7009061A8 /* TransmitterVersionRxMessageTests.swift in Sources */,
 				CA04000000000000000010C2 /* AnubisDetectionTests.swift in Sources */,
+				C0DE6000000000000000A003 /* WatchSharingTests.swift in Sources */,
 				CA05000000000000000010C2 /* SensorIssueTests.swift in Sources */,
 				43DC87C21C8B520F005BC30D /* GlucoseRxMessageTests.swift in Sources */,
 			);
@@ -1287,6 +1292,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C0DE6000000000000000A001 /* TransmitterManagerState.swift in Sources */,
 				A9AD37E0225EEE850058C179 /* LocalizedString.swift in Sources */,
 				A9AD37E1225EEE850058C179 /* TransmitterVersionTxMessage.swift in Sources */,
 				A9AD37E2225EEE850058C179 /* Calibration.swift in Sources */,
@@ -1718,7 +1724,7 @@
 				TARGETED_DEVICE_FAMILY = "1,2";
 				VERSIONING_SYSTEM = "apple-generic";
 				VERSION_INFO_PREFIX = "";
-				WATCHOS_DEPLOYMENT_TARGET = 4.0;
+				WATCHOS_DEPLOYMENT_TARGET = 10.6;
 			};
 			name = Debug;
 		};
@@ -1782,7 +1788,7 @@
 				VALIDATE_PRODUCT = YES;
 				VERSIONING_SYSTEM = "apple-generic";
 				VERSION_INFO_PREFIX = "";
-				WATCHOS_DEPLOYMENT_TARGET = 4.0;
+				WATCHOS_DEPLOYMENT_TARGET = 10.6;
 			};
 			name = Release;
 		};
@@ -1895,7 +1901,7 @@
 				DYLIB_CURRENT_VERSION = 20;
 				DYLIB_INSTALL_NAME_BASE = "@rpath";
 				FRAMEWORK_SEARCH_PATHS = "$(inherited)";
-				INFOPLIST_FILE = CGMBLEKit/Info.plist;
+				INFOPLIST_FILE = "CGMBLEKit/Info-watchOS.plist";
 				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -1925,7 +1931,7 @@
 				DYLIB_CURRENT_VERSION = 20;
 				DYLIB_INSTALL_NAME_BASE = "@rpath";
 				FRAMEWORK_SEARCH_PATHS = "$(inherited)";
-				INFOPLIST_FILE = CGMBLEKit/Info.plist;
+				INFOPLIST_FILE = "CGMBLEKit/Info-watchOS.plist";
 				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
